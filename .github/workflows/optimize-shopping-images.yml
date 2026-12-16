@@ -13,15 +13,16 @@ jobs:
     timeout-minutes: 10
     if: github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: python -m pip install Pillow==12.3.0
       - name: Generate optimized images
         run: |
+          set -o pipefail
           python scripts/optimize_images.py | tee optimization-report.txt
           cat optimization-report.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Prepare review branch (never deploy automatically)
