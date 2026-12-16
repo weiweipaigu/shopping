@@ -301,7 +301,7 @@
   <footer>
     <div class="wrap footer-inner">
       <div>© 2026 瑋瑋老師的撒野記事錄 · Shopping</div>
-      <div><small>本站以每日加總方式統計商品導流與賣場點擊，不建立個人識別紀錄。</small> <button type="button" id="shopAnalyticsOpt" class="copy-code" style="font-size:.8rem">關閉統計</button></div><div class="footer-links">
+      <div class="footer-links">
         <a href="https://privacy.weiweipaigu.com">隱私權政策</a>
         <a href="https://terms.weiweipaigu.com">服務條款</a>
       </div>
@@ -368,9 +368,6 @@
     let shoppingStatsOptOut=false;
     try{shoppingStatsOptOut=localStorage.getItem("shopping-stats-optout")==="1"}catch{}
     function statsDisabled(){return shoppingStatsOptOut||navigator.globalPrivacyControl===true||navigator.doNotTrack==="1"||window.doNotTrack==="1"||window.parent!==window}
-    function updateStatsOpt(){const b=document.getElementById("shopAnalyticsOpt");b.textContent=shoppingStatsOptOut?"開啟統計":"關閉統計";if(navigator.globalPrivacyControl===true||navigator.doNotTrack==="1"||window.doNotTrack==="1"){b.textContent="已遵循瀏覽器隱私設定";b.disabled=true}}
-    document.getElementById("shopAnalyticsOpt").onclick=()=>{shoppingStatsOptOut=!shoppingStatsOptOut;try{localStorage.setItem("shopping-stats-optout",shoppingStatsOptOut?"1":"0")}catch{}updateStatsOpt()};
-    updateStatsOpt();
     function statsSource(id){return new URLSearchParams(location.search).get("from")==="home"&&location.hash==="#product-"+id?"home":"other"}
     function trackShopping(id,event){
       if(statsDisabled()||!stableId(id))return;
