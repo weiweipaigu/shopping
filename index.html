@@ -300,7 +300,7 @@
   <footer>
     <div class="wrap footer-inner">
       <div>© 2026 瑋瑋老師的撒野記事錄 · Shopping</div>
-      <div class="footer-links">
+      <div><small>本站以每日加總方式統計商品導流與賣場點擊，不建立個人識別紀錄。</small> <button type="button" id="shopAnalyticsOpt" class="copy-code" style="font-size:.8rem">關閉統計</button></div><div class="footer-links">
         <a href="https://privacy.weiweipaigu.com">隱私權政策</a>
         <a href="https://terms.weiweipaigu.com">服務條款</a>
       </div>
@@ -332,8 +332,8 @@
     }
     function renderCard(product,status){
       const id=stableId(product.id),title=product.title||product.brand||"合作資訊";
-      const shopUrl=safeURL(product.shopUrl),postUrl=safeURL(product.postUrl),image=safeURL(product.image,true);
-      const shop=shopUrl&&status==="active"?'<a class="btn" href="'+esc(shopUrl)+'" target="_blank" rel="noopener noreferrer sponsored">'+esc(product.shopButtonText||"前往專屬連結")+'</a>':"";
+      const shopUrl=safeURL(product.shopUrl),postUrl=safeURL(product.postUrl),originalImage=safeURL(product.image,true),image=safeURL(product.imageOptimized,true)||originalImage;
+      const shop=shopUrl&&status==="active"?'<a class="btn" href="'+esc(shopUrl)+'" data-shop-click="1" target="_blank" rel="noopener noreferrer sponsored">'+esc(product.shopButtonText||"前往專屬連結")+'</a>':"";
       const post=postUrl?'<a class="btn secondary" href="'+esc(postUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(product.postButtonText||"查看更多")+'</a>':"";
       const story=String(product.description||"").trim(),chars=Array.from(story),long=chars.length>115;
       const excerpt=long?chars.slice(0,115).join("").trimEnd()+"…":story;
@@ -341,7 +341,7 @@
       const coupon=typeof product.couponCode==="string"?product.couponCode.trim():"";
       const couponHtml=status==="active"&&coupon?'<div class="coupon"><span>推薦代碼</span><code>'+esc(coupon)+'</code><button class="copy-code" type="button" data-code="'+esc(coupon)+'">複製代碼</button><span class="copy-result" role="status"></span></div>':"";
       return '<article class="product-card" '+(id?'id="product-'+esc(id)+'" ':'')+'tabindex="-1" data-status="'+status+'">'+
-        '<div class="product-banner">'+(image?'<img src="'+esc(image)+'" alt="'+esc(title)+'" loading="'+(status==="active"?"eager":"lazy")+'" decoding="async">':'<span>尚未提供合作圖片</span>')+'</div>'+
+        '<div class="product-banner">'+(image?'<img src="'+esc(image)+'" alt="'+esc(title)+'" data-original="'+esc(originalImage)+'" loading="'+(status==="active"?"eager":"lazy")+'" decoding="async">':'<span>尚未提供合作圖片</span>')+'</div>'+
         '<div class="product-content"><div class="product-top"><div>'+(product.brand?'<div class="brand-label">'+esc(product.brand)+'</div>':'')+'<h3>'+esc(title)+'</h3></div><span class="status-chip '+status+'">'+statusText(status)+'</span></div>'+
         '<div class="campaign-date">合作檔期：'+formatDate(product.startDate)+' ～ '+formatDate(product.endDate)+'</div>'+
         (status==="ended"?'<p class="archive-note">以下為過往合作紀錄，優惠與專屬連結不代表仍有效。</p>':status==="upcoming"?'<p class="archive-note">合作尚未開始，購買連結將於檔期開始後顯示。</p>':'')+
@@ -352,15 +352,34 @@
     }
     function fillList(el,items,status){
       el.innerHTML=items.map(item=>renderCard(item,status)).join("");
-      for(const img of el.querySelectorAll("img"))img.addEventListener("error",()=>{const parent=img.parentElement;if(parent){parent.classList.add("is-missing");parent.textContent="合作圖片暫時無法載入"}},{once:true});
+      for(const img of el.querySelectorAll("img")){const fallback=()=>{const original=img.dataset.original;if(original&&img.src!==original){img.src=original;return}const parent=img.parentElement;if(parent){parent.classList.add("is-missing");parent.textContent="合作圖片暫時無法載入"}};img.addEventListener("error",fallback);if(img.complete&&!img.naturalWidth)fallback()}
     }
+    const shoppingStatsBase="https://aexhjnpskprtvpqbxriy.supabase.co",shoppingStatsKey="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFleGhqbnBza3BydHZwcWJ4cml5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYzMzExMjEsImV4cCI6MjEwMTkwNzEyMX0.sMiJ1m8BptiVgCjK43-3cXNLzDto49T8vsNt3ulDNmU";
+    const trackedLandings=new Set();
+    let shoppingStatsOptOut=false;
+    try{shoppingStatsOptOut=localStorage.getItem("shopping-stats-optout")==="1"}catch{}
+    function statsDisabled(){return shoppingStatsOptOut||navigator.globalPrivacyControl===true||navigator.doNotTrack==="1"||window.doNotTrack==="1"||window.parent!==window}
+    function updateStatsOpt(){const b=document.getElementById("shopAnalyticsOpt");b.textContent=shoppingStatsOptOut?"開啟統計":"關閉統計";if(navigator.globalPrivacyControl===true||navigator.doNotTrack==="1"||window.doNotTrack==="1"){b.textContent="已遵循瀏覽器隱私設定";b.disabled=true}}
+    document.getElementById("shopAnalyticsOpt").onclick=()=>{shoppingStatsOptOut=!shoppingStatsOptOut;try{localStorage.setItem("shopping-stats-optout",shoppingStatsOptOut?"1":"0")}catch{}updateStatsOpt()};
+    updateStatsOpt();
+    function statsSource(id){return new URLSearchParams(location.search).get("from")==="home"&&location.hash==="#product-"+id?"home":"other"}
+    function trackShopping(id,event){
+      if(statsDisabled()||!stableId(id))return;
+      fetch(shoppingStatsBase+"/rest/v1/rpc/shop_record_event",{method:"POST",headers:{apikey:shoppingStatsKey,Authorization:"Bearer "+shoppingStatsKey,"Content-Type":"application/json"},body:JSON.stringify({p_product:id,p_event:event,p_source:statsSource(id)}),keepalive:true}).catch(()=>{});
+    }
+    function trackShopClick(e){
+      const link=e.target.closest?.("a[data-shop-click]");if(!link||!e.isTrusted)return;
+      const card=link.closest(".product-card");if(card?.id.startsWith("product-"))trackShopping(card.id.slice(8),"shop_click");
+    }
+    document.addEventListener("click",trackShopClick);
+    document.addEventListener("auxclick",e=>{if(e.button===1)trackShopClick(e)});
     function jumpToProduct(){
       const hash=location.hash;
       if(!hash.startsWith("#product-"))return;
       const id=stableId(hash.slice(9)),target=id?document.getElementById("product-"+id):null,msg=document.getElementById("productJumpMessage");
       for(const node of document.querySelectorAll(".is-target"))node.classList.remove("is-target");
       if(!target){msg.textContent="找不到這項合作推薦，可能已下架或連結有誤。下方仍可瀏覽其他合作。";msg.hidden=false;return}
-      msg.hidden=true;target.classList.add("is-target");
+      msg.hidden=true;target.classList.add("is-target");if(!trackedLandings.has(id)){trackedLandings.add(id);trackShopping(id,"landing")}
       requestAnimationFrame(()=>{target.focus({preventScroll:true});target.scrollIntoView({block:"start",behavior:"instant"})});
     }
     document.addEventListener("click",async e=>{
