@@ -165,6 +165,60 @@
       .actions .btn{width:100%}
       .footer-inner{display:grid}
     }
+  
+    /* Campaign-first layout; images retain the original aspect ratio. */
+    :root{--max:1120px;--accent:#345744;--accent-soft:#e4ede4}
+    html{scroll-padding-top:110px}
+    [hidden]{display:none!important}
+    a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid #9b7139;outline-offset:4px}
+    .hero{padding:32px 0 22px}
+    .hero-box{background:#203b30;color:#fffdf5;border:0;border-radius:20px;padding:30px 34px}
+    .hero-box .lead{color:#e0e8dc;max-width:760px}
+    .hero-box .note{background:#f3ead7;color:#354635}
+    .hero-kicker{font-size:.75rem;letter-spacing:.19em;color:#d7dcb9;font-weight:700;margin-bottom:8px}
+    .section-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+    .section-nav a{padding:6px 12px;border:1px solid #ffffff60;border-radius:999px;color:#fff;font-size:.88rem}
+    .section-nav a:hover{background:#ffffff15}
+    .section{padding:14px 0 28px;scroll-margin-top:12px}
+    .section-head{border-bottom:1px solid var(--line);padding-bottom:12px}
+    .section-head h2{font-size:clamp(1.4rem,3vw,1.9rem)}
+    .section-count{font-size:.86rem;color:var(--muted)}
+    .product-card{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);border-radius:18px;scroll-margin-top:14px;align-items:start}
+    .product-banner{background:#eeeae0;display:grid;place-items:center;min-width:0;padding:16px;align-self:start}
+    .product-banner img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;display:block}
+    .product-banner.is-missing{min-height:180px;color:var(--muted);font-size:.9rem}
+    .product-content{padding:24px;gap:13px;min-width:0}
+    .product-top{gap:8px;align-items:flex-start}
+    .product-top>div{flex:1 1 200px;min-width:0}
+    .product-top h3{font-size:clamp(1.2rem,2.4vw,1.55rem);overflow-wrap:anywhere}
+    .campaign-date{font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+    .campaign-offer{background:#edf2e9;border-left:3px solid var(--accent);padding:14px 16px;border-radius:0 10px 10px 0;overflow-wrap:anywhere}
+    .campaign-offer p{margin:0;white-space:pre-wrap}
+    .actions{padding:0}
+    .actions .btn{min-height:44px;overflow-wrap:anywhere;text-align:center;border-radius:10px}
+    .product-story{border-top:1px solid var(--line);padding-top:10px}
+    .product-story summary{font-weight:700;cursor:pointer;color:var(--accent);padding:4px 0}
+    .story-text{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;line-height:1.85}
+    .story-preview{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:.95rem;line-height:1.75;margin:0}
+    .product-story[open]+.story-preview{display:none}
+    .archive-note{font-size:.86rem;color:var(--closed);margin:0}
+    .product-card:target,.product-card.is-target{outline:3px solid #b18d55;outline-offset:3px}
+    .product-card[data-status="ended"]{box-shadow:none}
+    .jump-message{margin:12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--muted)}
+    .copy-code{font:inherit;font-weight:700;border:1px solid var(--accent);color:var(--accent);background:#fff;padding:7px 12px;border-radius:8px;cursor:pointer}
+    .coupon{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+    .coupon code{font-size:1.05rem;font-weight:700;letter-spacing:.04em}
+    @media(max-width:700px){
+      html{scroll-padding-top:122px}
+      .hero{padding:22px 0 12px}
+      .hero-box{padding:22px 20px}
+      .product-card{grid-template-columns:minmax(0,1fr)}
+      .product-banner{padding:10px}
+      .product-banner img{aspect-ratio:4/3;max-height:340px}
+      .product-content{padding:18px}
+      .actions{display:flex;flex-direction:column}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
   </style>
   <link rel="stylesheet" href="https://www.weiweipaigu.com/shared/navbar.css" />
   <script src="https://www.weiweipaigu.com/shared/navbar.js" defer></script>
@@ -186,22 +240,22 @@
   <header class="hero">
     <div class="wrap">
       <div class="hero-box">
-        <h1>合作推薦 / Shopping</h1>
+        <div class="hero-kicker">FIELD PICKS / SHOPPING</div><h1>撒野好物</h1>
         <p class="lead">
           乾爹乾媽專區！目前合作中的團購、品牌推薦，以及過去曾合作過的單位，都會整理在這裡。
           有些連結可能帶有合作或分潤性質；我會盡量只放自己實際接觸、使用或願意推薦的內容。
         </p>
-        <div class="note">合作資訊會依實際檔期不定期更新</div>
+        <div class="note">合作資訊會依實際檔期不定期更新</div><div class="section-nav" aria-label="合作分類"><a href="#currentSection" id="jumpActive">目前合作中</a><a href="#upcomingSection" id="jumpUpcoming">即將開始</a><a href="#pastSection" id="jumpPast">過往合作</a></div>
       </div>
     </div>
   </header>
 
-  <main>
+  <main><div class="wrap"><p id="productJumpMessage" class="jump-message" role="status" hidden></p></div>
     <section class="section" id="currentSection">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <h2>目前合作中</h2>
+            <h2>目前合作中 <span class="section-count" id="currentCount"></span></h2>
             <p>現在仍在合作期間內的品牌與專屬資訊。</p>
           </div>
         </div>
@@ -213,7 +267,7 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <h2>即將開始</h2>
+            <h2>即將開始 <span class="section-count" id="upcomingCount"></span></h2>
             <p>已排定、但合作檔期尚未開始的內容。</p>
           </div>
         </div>
@@ -225,7 +279,7 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <h2>過往合作</h2>
+            <h2>過往合作 <span class="section-count" id="pastCount"></span></h2>
             <p>已結束的合作紀錄，也保留在這裡方便回顧。</p>
           </div>
         </div>
@@ -260,134 +314,88 @@
       }[ch]));
     }
 
-    function parseLocalDate(s){
-      if(!s) return null;
-      const parts = s.split("-").map(Number);
-      if(parts.length !== 3 || parts.some(Number.isNaN)) return null;
-      return new Date(parts[0], parts[1]-1, parts[2], 0, 0, 0, 0);
-    }
-
-    function todayLocal(){
-      const now = new Date();
-      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    }
-
-    function formatDate(s){
-      if(!s) return "未設定";
-      const [y,m,d] = s.split("-");
-      return `${y}/${m}/${d}`;
-    }
-
-    function cooperationStatus(product){
-      const today = todayLocal();
-      const start = parseLocalDate(product.startDate);
-      const end = parseLocalDate(product.endDate);
-
-      if(start && today < start) return "upcoming";
-      if(end && today > end) return "ended";
+    const validDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+"T00:00:00Z"))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s;
+    const todayTaipei=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+    const formatDate=s=>validDate(s)?s.replaceAll("-","/"):"未設定";
+    const stableId=v=>typeof v==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(v)?v:null;
+    function cooperationStatus(product,today=todayTaipei()){
+      const start=product.startDate,end=product.endDate;
+      if((start&&!validDate(start))||(end&&!validDate(end))||(start&&end&&start>end))return "invalid";
+      if(start&&today<start)return "upcoming";
+      if(end&&today>end)return "ended";
       return "active";
     }
-
-    function statusText(status){
-      return status === "upcoming" ? "即將開始"
-        : status === "ended" ? "合作已結束"
-        : "合作進行中";
+    function statusText(status){return status==="upcoming"?"即將開始":status==="ended"?"合作已結束":"合作進行中"}
+    function safeURL(value,image=false){
+      if(typeof value!=="string"||!value.trim())return "";
+      try{const url=new URL(value,location.href);return url.protocol==="https:"&&!url.username&&!url.password&&(image||/^https:\/\//i.test(value))?url.href:""}catch{return ""}
     }
-
-    function renderCard(product){
-      const status = cooperationStatus(product);
-      const shop = product.shopUrl
-        ? `<a class="btn" href="${esc(product.shopUrl)}" target="_blank" rel="noopener noreferrer sponsored">${esc(product.shopButtonText || "前往專屬連結")}</a>`
-        : "";
-      const post = product.postUrl
-        ? `<a class="btn secondary" href="${esc(product.postUrl)}" target="_blank" rel="noopener noreferrer">${esc(product.postButtonText || "查看更多")}</a>`
-        : "";
-
-      return `
-        <article class="product-card">
-          <div class="product-banner">
-            <img src="${esc(product.image || "images/placeholder.jpg")}" alt="${esc(product.title || product.brand || "合作圖片")}" loading="lazy">
-          </div>
-          <div class="product-content">
-            <div class="product-top">
-              <div>
-                ${product.brand ? `<div class="brand-label">${esc(product.brand)}</div>` : ""}
-                <h3>${esc(product.title || product.brand || "合作資訊")}</h3>
-              </div>
-              <span class="status-chip ${status}">${statusText(status)}</span>
-            </div>
-
-            <div class="meta">
-              <div class="meta-item">
-                <div class="meta-title">簡介</div>
-                <div class="meta-text">${esc(product.description || "尚未填寫")}</div>
-              </div>
-
-              <div class="meta-item">
-                <div class="meta-title">合作時間</div>
-                <div class="meta-text">${formatDate(product.startDate)} ～ ${formatDate(product.endDate)}</div>
-              </div>
-
-              <div class="meta-item">
-                <div class="meta-title">購買／合作資訊</div>
-                <div class="meta-text">${esc(product.purchaseInfo || "請依合作頁面最新資訊為準。")}</div>
-              </div>
-            </div>
-
-            ${(shop || post) ? `<div class="actions">${shop}${post}</div>` : ""}
-          </div>
-        </article>
-      `;
+    function renderCard(product,status){
+      const id=stableId(product.id),title=product.title||product.brand||"合作資訊";
+      const shopUrl=safeURL(product.shopUrl),postUrl=safeURL(product.postUrl),image=safeURL(product.image,true);
+      const shop=shopUrl&&status==="active"?'<a class="btn" href="'+esc(shopUrl)+'" target="_blank" rel="noopener noreferrer sponsored">'+esc(product.shopButtonText||"前往專屬連結")+'</a>':"";
+      const post=postUrl?'<a class="btn secondary" href="'+esc(postUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(product.postButtonText||"查看更多")+'</a>':"";
+      const story=String(product.description||"").trim(),chars=Array.from(story),long=chars.length>115;
+      const excerpt=long?chars.slice(0,115).join("").trimEnd()+"…":story;
+      const offer=String(product.purchaseInfo||"").trim();
+      const coupon=typeof product.couponCode==="string"?product.couponCode.trim():"";
+      const couponHtml=status==="active"&&coupon?'<div class="coupon"><span>推薦代碼</span><code>'+esc(coupon)+'</code><button class="copy-code" type="button" data-code="'+esc(coupon)+'">複製代碼</button><span class="copy-result" role="status"></span></div>':"";
+      return '<article class="product-card" '+(id?'id="product-'+esc(id)+'" ':'')+'tabindex="-1" data-status="'+status+'">'+
+        '<div class="product-banner">'+(image?'<img src="'+esc(image)+'" alt="'+esc(title)+'" loading="'+(status==="active"?"eager":"lazy")+'" decoding="async">':'<span>尚未提供合作圖片</span>')+'</div>'+
+        '<div class="product-content"><div class="product-top"><div>'+(product.brand?'<div class="brand-label">'+esc(product.brand)+'</div>':'')+'<h3>'+esc(title)+'</h3></div><span class="status-chip '+status+'">'+statusText(status)+'</span></div>'+
+        '<div class="campaign-date">合作檔期：'+formatDate(product.startDate)+' ～ '+formatDate(product.endDate)+'</div>'+
+        (status==="ended"?'<p class="archive-note">以下為過往合作紀錄，優惠與專屬連結不代表仍有效。</p>':status==="upcoming"?'<p class="archive-note">合作尚未開始，購買連結將於檔期開始後顯示。</p>':'')+
+        (offer||couponHtml?'<div class="campaign-offer"><div class="meta-title">'+(status==="active"?"購買／合作優惠":"合作資訊（紀錄）")+'</div><p>'+esc(offer)+'</p>'+couponHtml+'</div>':'')+
+        (shop||post?'<div class="actions">'+shop+post+'</div>':'')+
+        (story?(long?'<details class="product-story"><summary>瑋瑋老師的完整推薦心得</summary><div class="story-text">'+esc(story)+'</div></details><p class="story-preview">'+esc(excerpt)+'</p>':'<div class="product-story"><div class="meta-title">瑋瑋老師的推薦心得</div><div class="story-text">'+esc(story)+'</div></div>'):'')+
+        '</div></article>';
     }
-
-    function fillList(el, items, emptyText){
-      if(!items.length){
-        el.innerHTML = `<div class="empty">${esc(emptyText)}</div>`;
-        return;
-      }
-      el.innerHTML = items.map(renderCard).join("");
+    function fillList(el,items,status){
+      el.innerHTML=items.map(item=>renderCard(item,status)).join("");
+      for(const img of el.querySelectorAll("img"))img.addEventListener("error",()=>{const parent=img.parentElement;if(parent){parent.classList.add("is-missing");parent.textContent="合作圖片暫時無法載入"}},{once:true});
     }
-
+    function jumpToProduct(){
+      const hash=location.hash;
+      if(!hash.startsWith("#product-"))return;
+      const id=stableId(hash.slice(9)),target=id?document.getElementById("product-"+id):null,msg=document.getElementById("productJumpMessage");
+      for(const node of document.querySelectorAll(".is-target"))node.classList.remove("is-target");
+      if(!target){msg.textContent="找不到這項合作推薦，可能已下架或連結有誤。下方仍可瀏覽其他合作。";msg.hidden=false;return}
+      msg.hidden=true;target.classList.add("is-target");
+      requestAnimationFrame(()=>{target.focus({preventScroll:true});target.scrollIntoView({block:"start",behavior:"instant"})});
+    }
+    document.addEventListener("click",async e=>{
+      const button=e.target.closest("button.copy-code");if(!button)return;
+      const result=button.parentElement.querySelector(".copy-result");
+      try{await navigator.clipboard.writeText(button.dataset.code);result.textContent="已複製"}catch{result.textContent="請手動複製上方代碼"}
+    });
     async function loadProducts(){
-      const sections = {
-        active: document.getElementById("currentList"),
-        upcoming: document.getElementById("upcomingList"),
-        ended: document.getElementById("pastList")
-      };
-
+      const sections={active:["current","jumpActive"],upcoming:["upcoming","jumpUpcoming"],ended:["past","jumpPast"]};
       try{
-        const response = await fetch("./products.json", {cache:"no-store"});
-        if(!response.ok) throw new Error(`HTTP ${response.status}`);
-        const data = await response.json();
-
-        const visible = (Array.isArray(data) ? data : [])
-          .filter(item => item && item.visible !== false)
-          .sort((a,b) => Number(a.order ?? 9999) - Number(b.order ?? 9999));
-
-        const groups = {active:[],upcoming:[],ended:[]};
-
-        for(const item of visible){
-          groups[cooperationStatus(item)].push(item);
+        const response=await fetch("./products.json",{cache:"no-store",signal:AbortSignal.timeout(10000)});
+        if(!response.ok)throw Error("HTTP "+response.status);
+        const data=await response.json();if(!Array.isArray(data))throw Error("Invalid products");
+        const today=todayTaipei(),groups={active:[],upcoming:[],ended:[]},seen=new Set();
+        for(const item of data.filter(item=>item&&item.visible!==false).sort((a,b)=>Number(a.order??9999)-Number(b.order??9999))){
+          const status=cooperationStatus(item,today),id=stableId(item.id);
+          if(status==="invalid")continue;
+          if(id&&seen.has(id))continue;if(id)seen.add(id);
+          groups[status].push(item);
         }
-
-        fillList(sections.active, groups.active, "目前沒有進行中的合作。");
-        fillList(sections.upcoming, groups.upcoming, "目前沒有即將開始的合作。");
-        fillList(sections.ended, groups.ended, "目前還沒有過往合作紀錄。");
-
-        document.getElementById("currentSection").hidden = groups.active.length === 0;
-        document.getElementById("upcomingSection").hidden = groups.upcoming.length === 0;
-        document.getElementById("pastSection").hidden = groups.ended.length === 0;
+        for(const [status,[prefix,jump]] of Object.entries(sections)){
+          const items=groups[status];fillList(document.getElementById(prefix+"List"),items,status);
+          document.getElementById(prefix+"Count").textContent="（"+items.length+"）";
+          document.getElementById(prefix+"Section").hidden=!items.length;
+          document.getElementById(jump).hidden=!items.length;
+        }
+        if(!Object.values(groups).some(x=>x.length)){const current=document.getElementById("currentSection");current.hidden=false;document.getElementById("currentList").innerHTML='<div class="empty">目前沒有公開合作資訊。</div>'}
+        jumpToProduct();
       }catch(error){
-        console.error(error);
-        sections.active.innerHTML = `
-          <div class="empty">
-            合作資料目前無法讀取。請確認 products.json 已上傳到 Shopping 網站根目錄。
-          </div>`;
-        document.getElementById("upcomingSection").hidden = true;
-        document.getElementById("pastSection").hidden = true;
+        console.error(error);document.getElementById("currentSection").hidden=false;
+        document.getElementById("currentList").innerHTML='<div class="empty">合作資料目前無法讀取，請稍後重新整理。</div>';
+        for(const [prefix,jump] of Object.values(sections)){if(prefix!=="current")document.getElementById(prefix+"Section").hidden=true;document.getElementById(jump).hidden=true}
       }
     }
-
+    window.addEventListener("hashchange",jumpToProduct);
     loadProducts();
   </script>
 </body>
