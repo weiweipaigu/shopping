@@ -219,7 +219,8 @@
       .actions{display:flex;flex-direction:column}
     }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-  </style>
+   .offer-highlights{margin:8px 0;padding-left:1.3em;line-height:1.7}.offer-highlights li+li{margin-top:4px}.offer-details{margin-top:8px;font-size:.9rem}.offer-details summary{cursor:pointer;color:var(--accent);font-weight:700}.offer-details p{margin-top:8px}.campaign-countdown{font-size:.88rem;font-weight:700;color:var(--accent);margin:0}.campaign-countdown.urgent{color:#8a4b19}.coupon code{user-select:all}
+</style>
   <link rel="stylesheet" href="https://www.weiweipaigu.com/shared/navbar.css" />
   <script src="https://www.weiweipaigu.com/shared/navbar.js" defer></script>
 </head>
@@ -330,6 +331,12 @@
       if(typeof value!=="string"||!value.trim())return "";
       try{const url=new URL(value,location.href);return url.protocol==="https:"&&!url.username&&!url.password&&(image||/^https:\/\//i.test(value))?url.href:""}catch{return ""}
     }
+    function campaignCountdown(product,status,today=todayTaipei()){
+      if(status!=="active"||!validDate(product.endDate))return "";
+      const days=Math.round((Date.parse(product.endDate+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000);
+      if(days<0)return "";
+      return '<p class="campaign-countdown'+(days<=3?' urgent':'')+'">'+(days===0?'今日截止（台灣時間）':'距截止日 '+days+' 天')+'</p>';
+    }
     function renderCard(product,status){
       const id=stableId(product.id),title=product.title||product.brand||"合作資訊";
       const shopUrl=safeURL(product.shopUrl),postUrl=safeURL(product.postUrl),originalImage=safeURL(product.image,true),image=safeURL(product.imageOptimized,true)||originalImage;
@@ -338,14 +345,16 @@
       const story=String(product.description||"").trim(),chars=Array.from(story),long=chars.length>115;
       const excerpt=long?chars.slice(0,115).join("").trimEnd()+"…":story;
       const offer=String(product.purchaseInfo||"").trim();
+      const highlights=Array.isArray(product.offerHighlights)?product.offerHighlights.filter(v=>typeof v==="string"&&v.trim()).slice(0,8):[];
+      const offerHtml=highlights.length?'<ul class="offer-highlights">'+highlights.map(v=>'<li>'+esc(v)+'</li>').join("")+'</ul>'+(offer?'<details class="offer-details"><summary>完整優惠及合作說明</summary><p>'+esc(offer)+'</p></details>':''):(offer?'<p>'+esc(offer)+'</p>':'');
       const coupon=typeof product.couponCode==="string"?product.couponCode.trim():"";
       const couponHtml=status==="active"&&coupon?'<div class="coupon"><span>推薦代碼</span><code>'+esc(coupon)+'</code><button class="copy-code" type="button" data-code="'+esc(coupon)+'">複製代碼</button><span class="copy-result" role="status"></span></div>':"";
       return '<article class="product-card" '+(id?'id="product-'+esc(id)+'" ':'')+'tabindex="-1" data-status="'+status+'">'+
         '<div class="product-banner">'+(image?'<img src="'+esc(image)+'" alt="'+esc(title)+'" data-original="'+esc(originalImage)+'" loading="'+(status==="active"?"eager":"lazy")+'" decoding="async">':'<span>尚未提供合作圖片</span>')+'</div>'+
         '<div class="product-content"><div class="product-top"><div>'+(product.brand?'<div class="brand-label">'+esc(product.brand)+'</div>':'')+'<h3>'+esc(title)+'</h3></div><span class="status-chip '+status+'">'+statusText(status)+'</span></div>'+
-        '<div class="campaign-date">合作檔期：'+formatDate(product.startDate)+' ～ '+formatDate(product.endDate)+'</div>'+
+        '<div class="campaign-date">合作檔期：'+formatDate(product.startDate)+' ～ '+formatDate(product.endDate)+'</div>'+campaignCountdown(product,status)+
         (status==="ended"?'<p class="archive-note">以下為過往合作紀錄，優惠與專屬連結不代表仍有效。</p>':status==="upcoming"?'<p class="archive-note">合作尚未開始，購買連結將於檔期開始後顯示。</p>':'')+
-        (offer||couponHtml?'<div class="campaign-offer"><div class="meta-title">'+(status==="active"?"購買／合作優惠":"合作資訊（紀錄）")+'</div><p>'+esc(offer)+'</p>'+couponHtml+'</div>':'')+
+        (offerHtml||couponHtml?'<div class="campaign-offer"><div class="meta-title">'+(status==="active"?"購買／合作優惠":"合作資訊（紀錄）")+'</div>'+offerHtml+couponHtml+'</div>':'')+
         (shop||post?'<div class="actions">'+shop+post+'</div>':'')+
         (story?(long?'<details class="product-story"><summary>瑋瑋老師的完整推薦心得</summary><div class="story-text">'+esc(story)+'</div></details><p class="story-preview">'+esc(excerpt)+'</p>':'<div class="product-story"><div class="meta-title">瑋瑋老師的推薦心得</div><div class="story-text">'+esc(story)+'</div></div>'):'')+
         '</div></article>';
@@ -415,6 +424,9 @@
       }
     }
     window.addEventListener("hashchange",jumpToProduct);
+    let renderedTaipeiDay=todayTaipei();
+    function checkCampaignDay(){const day=todayTaipei();if(day!==renderedTaipeiDay){renderedTaipeiDay=day;loadProducts()}}
+    window.addEventListener("pageshow",checkCampaignDay);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkCampaignDay()});setInterval(checkCampaignDay,60000);
     loadProducts();
   </script>
 </body>

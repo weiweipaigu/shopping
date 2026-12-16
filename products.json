@@ -15,7 +15,10 @@
     "visible": true,
     "order": 10,
     "imageOptimized": "images/optimized/63d4726bfde4f8ac27c44a1b-1920.webp",
-    "imageThumb": "images/optimized/e9aad0d5bde64eea420d874f-320.webp"
+    "imageThumb": "images/optimized/e9aad0d5bde64eea420d874f-320.webp",
+    "offerHighlights": [
+      "早鳥禮與滿額禮，詳情見 Facebook 貼文"
+    ]
   },
   {
     "id": "item-mxqf9v53-d04mf",
@@ -33,7 +36,13 @@
     "visible": true,
     "order": 20,
     "imageOptimized": "images/optimized/3d2cd79797b35767143603bf-1920.webp",
-    "imageThumb": "images/optimized/fe4221dc803e2c06b915c2a5-320.webp"
+    "imageThumb": "images/optimized/fe4221dc803e2c06b915c2a5-320.webp",
+    "couponCode": "wei50",
+    "offerHighlights": [
+      "專屬賣場或推薦代碼：每隻娃娃折 50 元",
+      "購物車須包含草仔龜娃娃",
+      "加贈綠蠵龜吊飾，送完為止"
+    ]
   },
   {
     "id": "item-mxqg1kt8-cvc59",
@@ -51,7 +60,12 @@
     "visible": true,
     "order": 30,
     "imageOptimized": "images/optimized/f7a235663cb78aabdf59d2be-1920.webp",
-    "imageThumb": "images/optimized/076c9ac89cab3279fc44aed0-320.webp"
+    "imageThumb": "images/optimized/076c9ac89cab3279fc44aed0-320.webp",
+    "couponCode": "WEIWEI",
+    "offerHighlights": [
+      "本次優惠多在 4–8 折之間",
+      "使用專屬連結或結帳輸入推薦代碼"
+    ]
   },
   {
     "id": "item-mthcb0wo-ty477",
