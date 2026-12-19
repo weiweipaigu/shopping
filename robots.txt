@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shopping.weiweipaigu.com/sitemap.xml
