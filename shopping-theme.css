@@ -105,6 +105,9 @@ body {
   .product-banner { padding:8px; border-radius:0; }
   .product-banner img { max-height:340px; }
   .product-content { padding:18px; }
+  .product-top { display:grid; grid-template-columns:minmax(0,1fr); gap:7px; }
+  .product-top>div { min-width:0; }
+  .product-top .status-chip { justify-self:start; }
   .actions { display:flex; flex-direction:column; }
   .actions .btn { width:100%; }
   .campaign-offer { padding:12px; }
