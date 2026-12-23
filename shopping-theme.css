@@ -1,0 +1,112 @@
+/* Same day/night palette as Calendar, Booking and Explore; product photos stay uncropped. */
+:root {
+  --accent:#345744;
+  --text:#203b30;
+  --muted:#53685c;
+  --accent-soft:#e4ede4;
+  --bg:#f7f5ef;
+  --page-top:#e9eee4;
+  --page-muted:#53685c;
+  --page-heading:#203b30;
+  --page-line:#cbd8cc;
+  --hero-bg:#203b30;
+  --hero-fade:#385343;
+  --hero-muted:#e0e8dc;
+  --forest-distant:#8d9e79;
+  --forest-middle:#647f62;
+  --forest-near:#2e5945;
+  --forest-leaf:#9cb587;
+  --forest-line:#d4d7b1;
+  --forest-light:#ead39a;
+}
+:root[data-forest-theme="night"] {
+  --bg:#182d34;
+  --page-top:#25434b;
+  --page-muted:#d7e2da;
+  --page-heading:#f5f1e7;
+  --page-line:#577477;
+  --hero-bg:#142c39;
+  --hero-fade:#28505a;
+  --hero-muted:#e2e8e4;
+  --forest-distant:#58767b;
+  --forest-middle:#365c60;
+  --forest-near:#203b43;
+  --forest-leaf:#6c9291;
+  --forest-line:#a9c2ba;
+  --forest-light:#f2e0ac;
+}
+body {
+  font:16px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC","Segoe UI",sans-serif;
+  background:linear-gradient(172deg,var(--page-top) 0,var(--bg) 520px) no-repeat var(--bg);
+}
+.wrap,.nav .wrap { width:min(92%,1120px); }
+.nav { background:#f7f5ef; }
+.hero { padding:34px 0 20px; }
+.hero-box {
+  isolation:isolate;
+  position:relative;
+  overflow:hidden;
+  padding:28px 30px;
+  background:linear-gradient(115deg,var(--hero-bg) 20%,var(--hero-fade) 100%);
+}
+.hero-copy { position:relative; z-index:1; max-width:62%; }
+.hero h1 { font-size:clamp(1.95rem,4.2vw,2.75rem); letter-spacing:-.02em; margin:7px 0 10px; }
+.hero-box .lead { color:var(--hero-muted); }
+.hero-forest {
+  position:absolute;
+  right:10px;
+  bottom:6px;
+  width:min(37%,420px);
+  height:calc(100% - 16px);
+  pointer-events:none;
+  user-select:none;
+}
+.hero-forest .night-detail { display:none; }
+:root[data-forest-theme="night"] .hero-forest .day-detail { display:none; }
+:root[data-forest-theme="night"] .hero-forest .night-detail { display:inline; }
+.section-nav { gap:8px; margin-top:14px; }
+.section-nav a { min-height:44px; padding:8px 14px; display:inline-flex; align-items:center; border-radius:10px; }
+.section-nav a:focus-visible,.hero a:focus-visible { outline:2px solid #ead39a; outline-offset:3px; }
+.section-head { border-color:var(--page-line); }
+.section-head h2 { color:var(--page-heading); }
+.section-head p,.section-count,footer,footer a { color:var(--page-muted); }
+:root[data-forest-theme="night"] footer a:focus-visible { outline-color:#ead39a; }
+.product-list { gap:20px; }
+.product-card { border-radius:16px; box-shadow:none; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); }
+.product-banner { min-width:0; padding:12px; border-radius:0 0 14px 0; }
+.product-banner img { width:100%; height:auto; aspect-ratio:4/3; object-fit:contain; border-radius:8px; }
+.product-content { padding:22px; gap:12px; }
+.campaign-offer { background:#edf2e9; }
+.coupon { gap:8px 10px; }
+.coupon code { overflow-wrap:anywhere; }
+.copy-code { min-height:44px; padding:9px 12px; border-radius:10px; }
+.copy-code:hover { background:#f7f8f3; }
+.copy-result { color:var(--muted); font-size:.9rem; }
+.actions .btn { min-height:44px; padding:10px 16px; }
+.actions .btn:hover { background:#274735; }
+.actions .btn.secondary:hover { background:#e4ede4; }
+.product-story summary,.offer-details summary { min-height:44px; padding:9px 0; }
+.product-card a:focus-visible,.product-card button:focus-visible,.product-card summary:focus-visible { outline:2px solid #986b27; outline-offset:3px; }
+@media(max-width:820px) {
+  .hero-box { padding:24px 22px; }
+  .hero-copy { max-width:68%; }
+  .hero-forest { width:32%; }
+}
+@media(max-width:700px) {
+  html { scroll-padding-top:122px; }
+  .hero { padding:22px 0 12px; }
+  .hero-box { padding:22px 18px 16px; }
+  .hero-copy { max-width:100%; padding-bottom:88px; }
+  .hero h1 { font-size:clamp(1.65rem,7vw,2.15rem); }
+  .hero-forest { width:min(72%,240px); height:96px; bottom:4px; right:4px; }
+  .hero .note { max-width:100%; border-radius:10px; }
+  .section-nav a { padding:8px 10px; font-size:.85rem; }
+  .product-card { grid-template-columns:minmax(0,1fr); }
+  .product-banner { padding:8px; border-radius:0; }
+  .product-banner img { max-height:340px; }
+  .product-content { padding:18px; }
+  .actions { display:flex; flex-direction:column; }
+  .actions .btn { width:100%; }
+  .campaign-offer { padding:12px; }
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
