@@ -1,0 +1,27 @@
+name: Shopping UI checks
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test automatic Taipei day-night theme
+        run: node --test tests/shopping-theme.test.mjs
+      - name: Install Traditional Chinese fonts for QA
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+      - name: Verify layout, coupons, campaign states, anchors and intercepted counts
+        run: node tests/shopping-theme-browser.mjs
+      - name: Upload preview screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shopping-ui-previews
+          path: qa-shopping/
+          retention-days: 14
