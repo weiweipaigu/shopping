@@ -1,21 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
-const script=readFileSync(new URL('../shopping-theme.js',import.meta.url),'utf8');
-function setup(initial){
- let time=initial,interval,visibility;
- class FixedDate extends Date {constructor(...args){super(...(args.length?args:[time]));}}
- const doc={documentElement:{dataset:{}},hidden:false,addEventListener(name,handler){assert.equal(name,'visibilitychange');visibility=handler;}};
- runInNewContext(script,{Date:FixedDate,Intl,Number,document:doc,setInterval(fn,ms){assert.equal(ms,60000);interval=fn;}});
- return {theme:()=>doc.documentElement.dataset.forestTheme,set(t){time=t;},tick:()=>interval(),visibility:()=>visibility()};
-}
-test('Taipei day starts at 06:00 and night at 18:00, independent of client timezone',()=>{
- for(const [time,theme] of [['2027-03-15T21:59:59Z','night'],['2027-03-15T22:00:00Z','day'],['2027-03-16T09:59:59Z','day'],['2027-03-16T10:00:00Z','night']])assert.equal(setup(time).theme(),theme);
-});
-test('open page updates on timer and visibility change',()=>{
- const s=setup('2027-03-16T09:59:00Z');assert.equal(s.theme(),'day');s.set('2027-03-16T10:00:00Z');s.tick();assert.equal(s.theme(),'night');s.set('2027-03-16T22:00:00Z');s.visibility();assert.equal(s.theme(),'day');
-});
+import {createHash} from 'node:crypto';
 test('illustration is decorative and metadata remains canonical',()=>{
  const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(h,/<svg class="hero-forest"[^>]*aria-hidden="true"[^>]*focusable="false"/);
@@ -23,4 +9,16 @@ test('illustration is decorative and metadata remains canonical',()=>{
  assert.match(h,/id="currentList"/);
  assert.match(h,/id="pastList"/);
  assert.match(h,/<meta name="robots" content="index, follow"\s*\/>/);
+});
+
+test('shared shell is opt-in and content and operational scripts are unchanged',()=>{
+ const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(h, /data-ww-theme-page/);
+ assert.match(h, /data-ww-page="shopping"/);
+ assert.match(h, /shared\/brand-v1\.css/);
+ assert.match(h, /shared\/brand-v1\.js/);
+ assert.doesNotMatch(h, /<script src="\.\/shopping-theme\.js/);
+ const hash=s=>createHash('sha256').update(s).digest('hex');
+ assert.equal(hash(h.match(/<header class="hero">[\s\S]*?(?=<footer)/)[0]),'375e5ca8e80cb8a5bae79ab3d52eebd9ac2996c3e218410a625fa1f4243096f7');
+ assert.equal(hash([...h.matchAll(/<script(?: [^>]*?)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).filter(x=>x.trim()).join('\n')),'c6ec6a2d3073aac1b28cf3d201f492fd2e8ac8a0f011718e60f021705468b0ae');
 });

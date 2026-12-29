@@ -12,13 +12,23 @@ execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',re
 const publicProducts=JSON.parse(await readFile('products.json','utf8'));
 const qa=[{id:'qa-active',title:'測試｜野外觀察好物',brand:'測試合作',startDate:'2026-12-01',endDate:'2027-01-10',couponCode:'TEST-ONLY',shopUrl:'https://example.com/qa-only',postUrl:'https://example.com/post',image:'images/wuosea.jpg',imageOptimized:'images/optimized/3d2cd79797b35767143603bf-1920.webp',purchaseInfo:'僅供驗收',offerHighlights:['測試優惠'],description:'這是測試用的推薦心得。'.repeat(20),visible:true},{id:'qa-upcoming',title:'測試｜即將開始',startDate:'2027-01-01',endDate:'2027-01-10',couponCode:'NOT-ACTIVE',shopUrl:'https://example.com/qa-only',image:'images/doit.jpg',visible:true},{id:'qa-ended',title:'測試｜過往合作',startDate:'2026-10-01',endDate:'2026-12-01',couponCode:'NOT-ACTIVE',shopUrl:'https://example.com/qa-only',visible:true}];
 let fixtures=false;
+// Resolve the deployed shared files once, and serve the exact bytes locally.
+const shared=new Map();
+for(const path of ['shared/brand-v1.css','shared/brand-v1.js','assets/07_Logo/logo.webp','assets/07_Logo/favicon.png']){
+ const data=process.env.WW_ASSET_DIR
+  ?await readFile(resolve(process.env.WW_ASSET_DIR,path))
+  :await (async()=>{const r=await fetch('https://www.weiweipaigu.com/'+path);assert.ok(r.ok,path);return Buffer.from(await r.arrayBuffer());})();
+ shared.set('/'+path,data);
+}
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp'};
 const server=createServer({key:await readFile(resolve(profile,'key.pem')),cert:await readFile(resolve(profile,'cert.pem'))},async(req,res)=>{
  const p=new URL(req.url,'https://127.0.0.1').pathname;
  try{
+  if(shared.has(p))return res.writeHead(200,{'content-type':types[extname(p)]}).end(shared.get(p));
   const file=resolve(root,'.'+p+(p.endsWith('/')?'index.html':''));
   if(!file.startsWith(root+sep))return res.writeHead(403).end();
-  const data=p==='/products.json'?JSON.stringify(fixtures?qa:publicProducts):await readFile(file);
+  let data=p==='/products.json'?JSON.stringify(fixtures?qa:publicProducts):await readFile(file);
+  if(extname(file)==='.html')data=data.toString().replaceAll('https://www.weiweipaigu.com/shared/brand-v1','/shared/brand-v1').replaceAll('https://www.weiweipaigu.com/assets/07_Logo/','/assets/07_Logo/');
   res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream','cache-control':'no-store'}).end(data);
  }catch(e){res.writeHead(404).end(String(e));}
 });
@@ -34,7 +44,7 @@ try{
  ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);if(p){pending.delete(m.id);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m.result);}}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text+' '+(m.params.exceptionDetails.exception?.description||''));});
  const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
  await call('Runtime.enable');await call('Page.enable');await call('Network.enable');
- await call('Network.setBlockedURLs',{urls:['*aexhjnpskprtvpqbxriy.supabase.co*','*example.com/qa-only*']});
+ await call('Network.setBlockedURLs',{urls:['*aexhjnpskprtvpqbxriy.supabase.co*','*example.com/qa-only*','https://www.weiweipaigu.com/*']});
  await call('Emulation.setTimezoneOverride',{timezoneId:'Asia/Taipei'});
  const ev=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
  const base='https://127.0.0.1:'+server.address().port+'/';
@@ -55,11 +65,20 @@ try{
    fixtures=false;
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
    await call('Page.navigate',{url:base});
-   await waitFor("document.querySelectorAll('.product-card').length>0 && document.documentElement.dataset.forestTheme");
+   await waitFor("document.querySelectorAll('.product-card').length>0 && document.documentElement.dataset.wwTheme");
    await waitFor("document.querySelector('.product-banner img')?.naturalWidth>0");
-   const state=await ev(`(()=>{const d=document.documentElement,art=document.querySelector('.hero-forest'),card=document.querySelector('.product-card'),img=card.querySelector('img'),copy=document.querySelector('.copy-code'),action=document.querySelector('.actions .btn');return {theme:d.dataset.forestTheme,day:getComputedStyle(art.querySelector('.day-detail')).display,night:getComputedStyle(art.querySelector('.night-detail')).display,bg:getComputedStyle(document.body).backgroundColor,card:getComputedStyle(card).backgroundColor,overflow:d.scrollWidth>innerWidth,copy:copy?.getBoundingClientRect().height>=44,action:action?.getBoundingClientRect().height>=44,fit:getComputedStyle(img).objectFit,counts:[...document.querySelectorAll('.section-count')].map(n=>n.textContent),stats:window.__stats.length}})()`);
-   assert.equal(state.theme,mode);assert.equal(state.day==='none',mode==='night');assert.equal(state.night==='none',mode==='day');assert.equal(state.bg,mode==='day'?'rgb(247, 245, 239)':'rgb(24, 45, 52)');assert.equal(state.card,'rgb(255, 255, 255)');assert.equal(state.fit,'contain');
+   const state=await ev(`(()=>{const d=document.documentElement,art=document.querySelector('.hero-forest'),card=document.querySelector('.product-card'),img=card.querySelector('img'),copy=document.querySelector('.copy-code'),action=document.querySelector('.actions .btn');return {theme:d.dataset.wwTheme,day:getComputedStyle(art.querySelector('.day-detail')).display,night:getComputedStyle(art.querySelector('.night-detail')).display,bg:getComputedStyle(document.body).backgroundColor,card:getComputedStyle(card).backgroundColor,overflow:d.scrollWidth>innerWidth,copy:copy?.getBoundingClientRect().height>=44,action:action?.getBoundingClientRect().height>=44,fit:getComputedStyle(img).objectFit,counts:[...document.querySelectorAll('.section-count')].map(n=>n.textContent),stats:window.__stats.length}})()`);
+   assert.equal(state.theme,mode);assert.equal(state.day==='none',mode==='night');assert.equal(state.night==='none',mode==='day');assert.equal(state.bg,mode==='day'?'rgb(243, 246, 245)':'rgb(20, 40, 50)');assert.equal(state.card,mode==='day'?'rgb(255, 255, 255)':'rgb(29, 53, 62)');assert.equal(state.fit,'contain');
    assert.ok(!state.overflow&&state.copy&&state.action);assert.equal(state.stats,0);
+   await waitFor("document.querySelector('.ww-brand img')?.naturalWidth>0");
+   const shell=await ev(`(()=>{const h=document.querySelector('.ww-header'),f=document.querySelector('.ww-footer'),select=h.querySelector('select');return {links:[...h.querySelectorAll('.ww-nav a')].map(a=>a.dataset.wwLink),current:h.querySelector('[aria-current=page]').dataset.wwLink,logo:h.querySelector('img').naturalWidth>0,theme:select.value,enabled:!select.disabled,legal:[...f.querySelectorAll('a')].map(a=>a.href)}})()`);
+   assert.deepEqual(shell.links,['home','explore','calendar','shopping','about']);
+   assert.equal(shell.current,'shopping');assert.ok(shell.logo&&shell.enabled);assert.equal(shell.theme,'auto');
+   assert.deepEqual(shell.legal,['https://privacy.weiweipaigu.com/','https://terms.weiweipaigu.com/']);
+   await ev("(()=>{const s=document.querySelector('[data-ww-theme-control]');s.value='"+(mode==='day'?'night':'day')+"';s.dispatchEvent(new Event('change'))})()");
+   assert.equal(await ev("document.documentElement.dataset.wwTheme"),mode==='day'?'night':'day');
+   await ev("(()=>{const s=document.querySelector('[data-ww-theme-control]');s.value='auto';s.dispatchEvent(new Event('change'))})()");
+   assert.equal(await ev("document.documentElement.dataset.wwTheme"),mode);
    if(label!=='narrow')await shot(mode+'-'+label,mobile);
    console.log(mode,label,'OK');
   }
